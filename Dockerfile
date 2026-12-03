@@ -6,7 +6,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 WORKDIR /app
 COPY backend /app/backend
 RUN pip install --no-cache-dir --require-hashes -r /app/backend/requirements-build.lock -r /app/backend/requirements.lock && pip install --no-cache-dir --no-build-isolation --no-deps /app/backend && useradd --create-home --uid 10001 vulnrelay && mkdir /app/data && chown vulnrelay:vulnrelay /app/data
