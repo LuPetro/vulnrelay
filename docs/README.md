@@ -21,6 +21,7 @@ the installation guide, then verify a real alert before relying on it. The
 | --- | --- |
 | Products and environment packs | [Catalog](catalog.md) · [Catalog source evidence](catalog-sources.md) |
 | Asset matching and notification rules | [Configuration](configuration.md) |
+| Understand and preview vulnerability messages | [Alert formats](alert-formats.md) |
 | Package/version monitoring | [OSV](osv.md) · [Package URL list import](package-import.md) |
 | Destination setup | [Telegram](telegram.md) · [Discord and Slack](webhook-connectors.md) · [Email](email.md) · [ntfy and Gotify](push-connectors.md) · [Generic webhook](generic-webhook.md) |
 | Delivery windows, retries and backlog | [Delivery hours](connector-schedules.md) · [Queue](delivery-queue.md) |

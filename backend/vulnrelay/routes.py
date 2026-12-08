@@ -10,7 +10,7 @@ from sqlalchemy import text
 from vulnrelay import ai
 from vulnrelay.catalog import CatalogSelection, catalog, import_selection
 from vulnrelay.config import get_settings
-from vulnrelay.delivery import deliver_one, enqueue_test, history, retry_failed
+from vulnrelay.delivery import deliver_one, enqueue_test, history, render, retry_failed
 from vulnrelay.digests import delete_digest, list_digests, preview_digest, save_digest
 from vulnrelay.monitor import state
 from vulnrelay.news import list_news
@@ -19,10 +19,10 @@ from vulnrelay.opencve import lookup as lookup_opencve
 from vulnrelay.opencve import validate_id
 from vulnrelay.osv import asset_status as osv_asset_status
 from vulnrelay.package_import import InvalidPackageURL, PackageSelection, import_packages
-from vulnrelay.pipeline import correlate, vulnerabilities
+from vulnrelay.pipeline import _evaluate_pair, correlate, vulnerabilities
 from vulnrelay.queue import ClearQueue, clear_queue, queue_status
-from vulnrelay.schemas import Asset
-from vulnrelay.store import delete_document, list_documents, save_document
+from vulnrelay.schemas import Asset, Rule
+from vulnrelay.store import delete_document, get_document, list_documents, save_document
 from vulnrelay.telegram_setup import TelegramProbe, defer_probe, probe, reserve_probe
 
 router = APIRouter(prefix="/api")
@@ -287,6 +287,31 @@ def evaluate_rules(request: Request, rule_id: str | None = None, cve_id: str | N
 @router.post("/queue/evaluate")
 def queue_matches(request: Request):
     return correlate(request.app.state.engine, enqueue=True)
+
+
+@router.get("/rules/{rule_id}/message-preview")
+def preview_alert_message(
+    rule_id: str,
+    request: Request,
+    cve_id: str = Query(pattern=r"^CVE-\d{4}-\d{4,}$", max_length=40),
+    asset_id: str = Query(min_length=1, max_length=36),
+):
+    """Render current stored evidence without queueing, sending or invoking AI."""
+    engine = request.app.state.engine
+    rule_document = get_document(engine, "rules", rule_id)
+    asset_document = get_document(engine, "assets", asset_id)
+    vulnerability = next(vulnerabilities(engine, cve_id), None)
+    if not rule_document or not asset_document or not vulnerability:
+        raise HTTPException(404, "Rule, asset or CVE not found locally")
+    try:
+        rule = Rule.model_validate({k: v for k, v in rule_document.items() if k != "id"})
+        asset = Asset.model_validate({k: v for k, v in asset_document.items() if k != "id"})
+    except ValueError:
+        raise HTTPException(409, "Rule or asset configuration is invalid") from None
+    payload = _evaluate_pair(vulnerability, asset_id, asset, rule_id, rule)
+    if not payload or not payload["matched"]:
+        raise HTTPException(409, "This CVE no longer matches the selected asset and rule")
+    return {"format": rule.format, "message": render(payload), "ai_included": False}
 
 
 @router.post("/connectors/{connector_id}/test", status_code=202)

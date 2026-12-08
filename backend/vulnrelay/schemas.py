@@ -156,7 +156,7 @@ class Rule(Document):
     groups: list[str] = Field(default_factory=list, max_length=100)
     condition: Expression
     destinations: list[str] = Field(min_length=1, max_length=20)
-    format: Literal["compact", "detailed"] = "compact"
+    format: Literal["compact", "smart", "detailed"] = "smart"
     renotify_changes: bool = True
 
     @model_validator(mode="after")

@@ -9,6 +9,7 @@ import AISettings from "./AISettings";
 import Reports from "./Reports";
 import News from "./News";
 import TelegramSetup from "./TelegramSetup";
+import AlertMessagePreview from "./AlertMessagePreview";
 import {
   Activity,
   Boxes,
@@ -101,7 +102,7 @@ const initialRule = {
   groups: [] as string[],
   destinations: [] as string[],
   condition: initialCondition,
-  format: "compact",
+  format: "smart",
   renotify_changes: true,
 };
 const emptyOverview: OverviewData = {
@@ -1628,9 +1629,20 @@ export default function App() {
                                 }
                               >
                                 <option value="compact">Compact</option>
+                                <option value="smart">
+                                  Smart · source brief
+                                </option>
                                 <option value="detailed">Detailed</option>
                               </select>
                             </label>
+                            <p className="help">
+                              Smart includes a short source excerpt, metrics,
+                              applicability and an advisory when available. It
+                              works without AI. Compact keeps a shorter excerpt;
+                              Detailed includes the full description within the
+                              channel limit. Save, then test the rule to preview
+                              an alert without sending it.
+                            </p>
                             <label className="check-label">
                               <input
                                 type="checkbox"
@@ -1861,8 +1873,11 @@ export default function App() {
                           Synchronize sources or refine your assets.
                         </div>
                       ) : (
-                        report.reports.map((row: any, index: number) => (
-                          <div className="report-row" key={index}>
+                        report.reports.map((row: any) => (
+                          <div
+                            className="report-row"
+                            key={`${row.cve_id}:${row.asset_id}:${row.rule_id}`}
+                          >
                             <div>
                               <strong>{row.cve_id}</strong>
                               <small>
@@ -1881,6 +1896,14 @@ export default function App() {
                                 {JSON.stringify(row.evaluation, null, 2)}
                               </pre>
                             </details>
+                            {row.matched && (
+                              <AlertMessagePreview
+                                ruleId={row.rule_id}
+                                assetId={row.asset_id}
+                                cveId={row.cve_id}
+                                api={api}
+                              />
+                            )}
                           </div>
                         ))
                       )}

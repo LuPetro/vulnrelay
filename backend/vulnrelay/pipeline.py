@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
+from vulnrelay.alert_brief import source_details
 from vulnrelay.matching import match, split_cpe
 from vulnrelay.rules import evaluate
 from vulnrelay.schemas import Asset, Rule
@@ -25,7 +26,7 @@ def vulnerabilities(
     after: str | None = None,
     page_size: int | None = None,
 ):
-    query = """SELECT ids.id, v.nvd_raw, v.description, v.status, v.cvss_score, v.severity,
+    query = """SELECT ids.id, v.nvd_raw, v.description, v.status, v.cvss_score, v.cvss_version, v.severity,
                k.raw AS kev_raw, e.score AS epss, e.percentile, e.measured_on,
                o.normalized AS opencve_data,o.checked_at AS opencve_checked_at,o.synced_at AS opencve_synced_at,
                (SELECT COUNT(*) FROM osv_findings f WHERE f.cve_id=ids.id) AS osv_count,
@@ -78,21 +79,33 @@ def vulnerabilities(
                 + (["OpenCVE"] if opencve else [])
                 + (["OSV"] if osv else [])
             )
+            descriptions = [
+                ("NVD", row["description"]),
+                ("CISA KEV", (kev or {}).get("shortDescription")),
+                ("OpenCVE", (opencve or {}).get("description")),
+                ("OSV", osv[0]["record"]["description"] if osv else None),
+            ]
+            description_source, description = next(
+                ((source, value) for source, value in descriptions if value and value.strip()),
+                (None, ""),
+            )
             yield {
                 "id": row["id"],
                 "nvd": nvd,
                 "kev_record": kev,
                 "osv": osv,
-                "description": row["description"]
-                or (kev or {}).get("shortDescription")
-                or (opencve or {}).get("description", "")
-                or (osv[0]["record"]["description"] if osv else ""),
+                "description": description,
+                "description_source": description_source,
+                **source_details(nvd),
                 "status": row["status"] or "Unknown",
                 "cvss": row["cvss_score"] if cvss_source == "NVD" else (opencve or {}).get("cvss"),
                 "severity": row["severity"]
                 if cvss_source == "NVD"
                 else (opencve or {}).get("severity"),
                 "cvss_source": cvss_source,
+                "cvss_version": row["cvss_version"]
+                if cvss_source == "NVD"
+                else (opencve or {}).get("cvss_version"),
                 "sources": sources,
                 "opencve": opencve,
                 "opencve_checked_at": row["opencve_checked_at"],

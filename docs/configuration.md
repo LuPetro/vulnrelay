@@ -39,7 +39,10 @@ Rules may be tested while disabled. Enqueueing excludes disabled rules and disab
 
 Cancelled alerts do not have a manual Retry action. If their rule/asset becomes eligible again, normal evaluation can requeue the existing event without losing deduplication for sent messages. Deleting a connector leaves existing delivery history and makes queued deliveries fail visibly; it does not silently reroute them. Changing an entry's ID creates a distinct identity for deduplication purposes.
 
-Immediate alerts support compact and detailed formats. Separate daily and
+Immediate alerts support compact, smart and detailed formats. Smart adds a
+bounded, source-attributed description excerpt without AI; compact now includes
+a shorter excerpt too. See [alert formats and preview](alert-formats.md).
+Separate daily and
 weekly [reports](reports.md) are available; independent priority scoring and
 general inventory JSON/YAML import/export remain planned. `/api/evaluate` and
 `vulnrelay rules test ID` show matching and condition evidence without sending
