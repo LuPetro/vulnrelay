@@ -29,6 +29,8 @@ python scripts/check_locks.py
 
 These commands preserve existing pins unless an update is requested; add `--upgrade` for an intentional refresh. Commit declarations and locks together. CI checks declared runtime constraints and common runtime/development versions, installs with hash verification and audits known vulnerabilities. Review platform/Python compatibility before accepting upgrades. PostgreSQL is an unvalidated optional extra (`pip install 'backend[postgres]'`); its extra dependencies are not covered by the default runtime lock or audit yet.
 
+For a targeted transitive development dependency fix, add `--upgrade-package package==fixed-version` to the development lock command above. Review the diff, install the resulting hash-locked requirements, then rerun the audits and tests. An unchanged commit can fail a later audit when new advisories are published; update affected packages rather than disabling the check or ignoring findings.
+
 For npm updates, change package declarations using npm, commit package-lock.json, then run format/build/unit/browser checks and `npm audit --audit-level=high`. Do not automatically merge dependency PRs. Dependabot and scheduled workflows use configuration on the default branch; changes on development branches do not update those settings until merged.
 
 ## Secret checking

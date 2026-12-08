@@ -7,6 +7,7 @@ The first release must deliver real asset-relevant alerts and recover after rest
 - [x] FastAPI, environment/.env configuration, SQLAlchemy, SQLite WAL, packaged Alembic migrations.
 - [x] Native init/status/doctor CLI and non-root Docker build with persistent storage.
 - [x] CI for backend, frontend and packaged container smoke checks.
+- [x] Resolve December 2026 development dependency audit findings by updating the hash-locked filelock package to 4.3.0.
 
 ## Intelligence
 

@@ -6,6 +6,7 @@ Changes are recorded here before a release is published. No stable version has b
 
 ### Fixed
 
+- Update the development-only filelock dependency to 4.3.0 with regenerated package hashes to resolve dependency-audit findings.
 - Recover from transient NVD failures with jittered request/recovery backoff and persisted provider deadlines; show last success and next attempt alongside failure details.
 - Speed up Overview packet motion, remove endpoint holds and animate loading indicators continuously, independently of packet arrivals.
 

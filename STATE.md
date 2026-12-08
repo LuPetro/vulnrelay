@@ -2,6 +2,21 @@
 
 VulnRelay now has an integrated alpha notification engine and optional React/TypeScript/Vite/Tailwind local UI. It is not a v1 release.
 
+## Development dependency security fix (2026-12-08)
+
+PR #12's Security audit failed on December 7 because the development lock
+contained filelock 4.2.10, now associated with 30 known advisories. The runtime
+Python audit passed; npm audit was skipped after the development audit failed.
+Regenerated only filelock's development pin and hashes at version 4.3.0 using
+the pinned pip-tools. No audit exceptions or workflow bypasses were added.
+
+The updated hash-locked development environment installs successfully. Both
+Python runtime and development audits report no known vulnerabilities locally;
+lock consistency, Ruff and workflow policy checks pass. All 383 backend tests
+pass with 87.77% branch-inclusive coverage. Full frontend, browser, container
+and npm audit verification remains with the new GitHub CI/Security runs.
+The operator installation and its data, secrets and containers are untouched.
+
 ## Telegram setup assistant (2026-11-28)
 
 Connectors now offers a three-step Telegram assistant: verify a server-side
