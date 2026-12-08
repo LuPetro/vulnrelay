@@ -24,6 +24,7 @@ from pydantic import ValidationError
 from sqlalchemy import bindparam, text
 from sqlalchemy.engine import Engine
 
+from vulnrelay.alert_brief import clip, excerpt, plain, render_smart
 from vulnrelay.delivery_schedule import schedule_allows
 from vulnrelay.pipeline import refresh_alert
 from vulnrelay.queue import connector_provider_key, same_destination
@@ -96,6 +97,8 @@ def render(payload: dict, *, max_bytes: int = 7600, ai_summary: str | None = Non
                 break
             entries.append(line)
         return "\n".join([*heading, f"Showing {len(entries)} entries:", *entries, *footer])
+    if payload.get("format") == "smart":
+        return render_smart(payload, max_bytes=max_bytes, ai_summary=ai_summary)
     vulnerability = payload["vulnerability"]
 
     def metric(value):
@@ -106,8 +109,8 @@ def render(payload: dict, *, max_bytes: int = 7600, ai_summary: str | None = Non
         f"VulnRelay · {vulnerability['id']}",
         f"Severity: {vulnerability['severity'] or 'unknown'} · CVSS: {metric(vulnerability['cvss'])}",
         f"EPSS: {epss} (date: {vulnerability.get('epss_date') or 'unknown'}) · KEV: {metric(vulnerability['kev'])}",
-        f"Why: rule '{payload['rule']}', asset '{payload['asset']}'.",
-        f"Match: {payload['match']['confidence']} · {payload['match']['explanation']}",
+        f"Why: rule '{clip(plain(payload['rule']), 60)}', asset '{clip(plain(payload['asset']), 60)}'.",
+        f"Match: {payload['match']['confidence']} · {clip(plain(payload['match']['explanation']), 180)}",
     ]
     if vulnerability.get("cvss_source"):
         lines.append(f"CVSS assessment: {vulnerability['cvss_source']}")
@@ -127,30 +130,32 @@ def render(payload: dict, *, max_bytes: int = 7600, ai_summary: str | None = Non
             1,
             f"https://osv.dev/vulnerability/{quote(payload['match']['evidence']['osv_id'], safe='')}",
         )
+    if payload["format"] == "compact":
+        source = vulnerability.get("description_source") or "Source"
+        lines.insert(
+            1, f"{source} excerpt: {excerpt(vulnerability.get('description') or '', units=160)}"
+        )
     prefix, suffix = "\n".join(lines), "\n".join(footer)
-    safe_summary = (
-        ai_summary.encode("utf-16-le", errors="replace")[:1200].decode("utf-16-le", errors="ignore")
-        if ai_summary
+    recommendation = (
+        "Verify the installed version and review official vendor guidance before deciding remediation."
+        if payload["format"] == "detailed"
         else ""
     )
-    generated = f"AI-generated summary (unverified):\n{safe_summary}" if safe_summary else ""
-    middle = ""
-    if payload["format"] == "detailed":
-        recommendation = "Verify the installed version and review official vendor guidance before deciding remediation."
-        # Reserve room for attribution and the canonical source link, even with emoji.
-        reserved = len(
-            (prefix + "\n\n" + recommendation + "\n" + generated + "\n" + suffix).encode(
-                "utf-16-le"
-            )
-        )
-        budget = max(0, max_bytes - reserved)
-        description = (
-            (vulnerability.get("description") or "")
-            .encode("utf-16-le")[:budget]
-            .decode("utf-16-le", errors="ignore")
-        )
-        middle = description + "\n" + recommendation
-    return "\n".join(part for part in (prefix, middle, generated, suffix) if part)
+    # Reserve attribution, uncertainty and names before optional source/AI text.
+    remaining = (
+        max_bytes // 2 - len("\n".join([prefix, recommendation, suffix]).encode("utf-16-le")) // 2
+    )
+    description = generated = ""
+    if payload["format"] == "detailed" and remaining > 1:
+        budget = remaining * 2 // 3 if ai_summary else remaining - 1
+        description = clip(plain(vulnerability.get("description") or ""), budget)
+        remaining -= len(description.encode("utf-16-le")) // 2 + 1
+    label = "AI-generated summary (unverified):\n"
+    if ai_summary and remaining > len(label) + 20:
+        generated = label + clip(plain(ai_summary), min(600, remaining - len(label) - 1))
+    return "\n".join(
+        part for part in (prefix, description, recommendation, generated, suffix) if part
+    )
 
 
 def _secret(reference: str) -> str:

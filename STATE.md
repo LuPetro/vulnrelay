@@ -2,6 +2,33 @@
 
 VulnRelay now has an integrated alpha notification engine and optional React/TypeScript/Vite/Tailwind local UI. It is not a v1 release.
 
+## Source-based vulnerability briefs (2026-12-08)
+
+New rules default to Smart, a medium-length alert with a bounded original-source
+excerpt, CVSS version/score, EPSS, KEV, asset/rule reason, explicit applicability,
+generic verification guidance and optional tagged NVD advisory/CWE references.
+Existing explicitly selected Compact/Detailed formats remain; Compact now adds
+a shorter excerpt. Descriptions retain their NVD/CISA/OpenCVE/OSV provenance.
+The extractor selects original sentences locally, marks omissions and does not
+paraphrase, translate, infer applicability or invent fixes. Optional AI remains
+separate and visibly labeled. No new source requests, dependencies or migrations.
+
+Rule tests offer a lazy read-only alert preview for an actual matched asset/CVE.
+The authenticated endpoint re-evaluates current evidence, works for disabled
+rules and neither queues messages nor calls AI/connectors. Source changes can
+make an old test result ineligible. Formatting changes retain the event identity
+and do not resend delivered alerts. All three formats respect tested connector
+UTF-16 budgets with long Unicode text and optional AI output; links and
+uncertainty retain priority over optional content. OpenCVE/OSV source links and
+installed-inventory caveats are preserved.
+
+All 420 backend tests pass with 87.90% branch-inclusive coverage. Frontend unit,
+format and production build checks are run locally; browser integration and
+container validation run only in GitHub CI on this constrained VPS. The browser
+setup flow now checks the Smart default and opens a real source-based preview.
+No operator installation, data, secrets or live connectors were accessed.
+See docs/alert-formats.md for setup, extraction limits and a fictional example.
+
 ## Development dependency security fix (2026-12-08)
 
 PR #12's Security audit failed on December 7 because the development lock

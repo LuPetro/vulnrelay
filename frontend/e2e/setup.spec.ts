@@ -64,10 +64,17 @@ test("configure an asset, destination and rule, explain the match, then inspect 
   await page.getByRole("button", { name: "Add rule", exact: true }).click();
   await page.getByLabel("Name", { exact: true }).fill("Critical production");
   await page.getByLabel("Security channel", { exact: true }).check();
+  await expect(page.getByLabel("Message format")).toHaveValue("smart");
   await page.getByRole("button", { name: "Save rule", exact: true }).click();
   await page.getByRole("button", { name: "Test rule", exact: true }).click();
   await expect(page.getByText("CVE-2026-1234", { exact: true })).toBeVisible();
   await expect(page.getByText("Matched", { exact: true })).toBeVisible();
+  await page.getByText("Preview alert", { exact: true }).click();
+  const alertPreview = page.getByLabel("Alert preview for CVE-2026-1234");
+  await expect(alertPreview).toContainText("What it is · NVD excerpt");
+  await expect(alertPreview).toContainText("Applicability:");
+  await expect(alertPreview).toContainText("Why:");
+  await expect(alertPreview).not.toContainText("AI-generated");
 
   await page
     .getByRole("navigation")
