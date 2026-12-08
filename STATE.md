@@ -2,6 +2,65 @@
 
 VulnRelay now has an integrated alpha notification engine and optional React/TypeScript/Vite/Tailwind local UI. It is not a v1 release.
 
+## Development dependency security fix (2026-12-08)
+
+PR #12's Security audit failed on December 7 because the development lock
+contained filelock 4.2.10, now associated with 30 known advisories. The runtime
+Python audit passed; npm audit was skipped after the development audit failed.
+Regenerated only filelock's development pin and hashes at version 4.3.0 using
+the pinned pip-tools. No audit exceptions or workflow bypasses were added.
+
+The updated hash-locked development environment installs successfully. Both
+Python runtime and development audits report no known vulnerabilities locally;
+lock consistency, Ruff and workflow policy checks pass. All 383 backend tests
+pass with 87.77% branch-inclusive coverage. Full frontend, browser, container
+and npm audit verification remains with the new GitHub CI/Security runs.
+The operator installation and its data, secrets and containers are untouched.
+
+## Telegram setup assistant (2026-11-28)
+
+Connectors now offers a three-step Telegram assistant: verify a server-side
+token variable, discover/select a recent chat or enter its ID, then save the
+connector and queue a tracked test. Discovery uses only getMe, getWebhookInfo
+and explicit getUpdates without offsets or subscription changes. Active
+webhooks are left intact and lead to manual entry. Responses include chat
+identity only; tokens, webhook URLs and message text are not exposed or stored.
+Checks share a persistent cooldown, including upstream 429 deadlines.
+
+Saved tests use the existing outbox and respect connector delivery hours and
+provider pacing. A new read-only delivery-by-ID endpoint supports the assistant's
+status poll. Queueing a test does not imply delivery; success is shown only once
+the worker records Telegram acceptance. The user must confirm receipt. No
+operator installation, credentials or live connector were used in development.
+Backend tests cover secret-safe errors, empty updates, webhook preservation,
+bounded responses, persisted cooldowns and API-to-queue delivery tracking.
+The full local backend suite passed before final edge-case additions; focused
+tests passed after those changes. All 14 frontend unit tests, formatting and
+the production build passed locally. Mobile browser, accessibility and
+container validation must run in GitHub CI.
+The first CI run passed the assistant's mobile flow and accessibility check,
+but exposed two existing test timing issues: a delivery-filter assertion used
+a strict single-element locator before React applied the filtered list, and
+the schedule test read the database before the save response. Those assertions
+now wait for the exact list and completed save without weakening their checks.
+
+## Expanded security news sources (2026-11-26)
+
+Added selectable CERT-EU advisories and threat intelligence, CERT-FR
+advisories (French), UK NCSC reports, Krebs on Security, SecurityWeek, Dark
+Reading, Cisco Talos and Unit 42 RSS feeds. Existing subscriptions and the
+three original default selections are unchanged; new sources are opt-in and
+each builds a silent first-fetch baseline. The UI identifies the type of each
+publisher. Feed-scoped CERT-FR and CERT-EU advisory entries are categorized as
+vulnerability news; other classification remains headline-based. Publisher
+attribution is not independent verification. See `docs/news.md` for coverage.
+All twelve configured feeds returned parseable RSS entries in development
+checks. The direct Krebs site also returned HTTP 403 on a later check, so the
+configured feed uses its working FeedBurner distribution. Source availability
+can vary by network and time. Focused news tests and frontend tests/build
+passed; browser and container checks remain delegated to GitHub CI. No live
+operator connector or deployment was used.
+
 ## Opt-in security news (2026-11-25)
 
 The News tab collects source-attributed RSS headlines from CISA Advisories,

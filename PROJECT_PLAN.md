@@ -7,6 +7,7 @@ The first release must deliver real asset-relevant alerts and recover after rest
 - [x] FastAPI, environment/.env configuration, SQLAlchemy, SQLite WAL, packaged Alembic migrations.
 - [x] Native init/status/doctor CLI and non-root Docker build with persistent storage.
 - [x] CI for backend, frontend and packaged container smoke checks.
+- [x] Resolve December 2026 development dependency audit findings by updating the hash-locked filelock package to 4.3.0.
 
 ## Intelligence
 
@@ -27,6 +28,7 @@ The first release must deliver real asset-relevant alerts and recover after rest
 - [x] Nested AND/OR/NOT rules, missing-metric semantics and rule dry runs.
 - [x] Persistent outbox, selected material-change deduplication, retry/backoff, expiring claims and failure inspection/retry.
 - [x] Telegram connector, environment-only secret references, tests and bounded plain-text rendering.
+- [x] Telegram setup assistant with bot checks, recent-chat selection, manual fallback and persistent test-delivery status.
 - [x] Independent delivery pump while sources synchronize.
 - [x] Configurable pacing, persisted Telegram cooldowns separate from failure retries, queue diagnostics and snapshot-based dismissals that retain deduplication.
 - [x] Connector-specific weekly delivery windows, IANA timezones/DST, overnight schedules and off-hours queues without consumed attempts.
@@ -65,6 +67,7 @@ The first release must deliver real asset-relevant alerts and recover after rest
 ## Beyond the MVP
 
 - [x] Opt-in source-attributed security news from fixed RSS feeds, headline filters and deduplicated per-connector notifications with first-run baseline and delivery revalidation.
+- [x] Expand the opt-in source catalog with European advisories, threat research and security journalism; retain existing source selections during upgrades.
 - [ ] Cross-source story grouping, editorial relevance ranking, retention controls and scheduled news digests; live connector acceptance and browser CI remain pending.
 - [x] Add Discord and Slack webhook connectors with real delivery, tests and shared queue semantics; operator acceptance remains pending.
 - [x] Add SMTP email delivery with authenticated STARTTLS, source-safe error handling and shared queue/scheduling semantics; live operator acceptance remains pending.

@@ -62,7 +62,7 @@ fresh checkout: never replace an existing `.env` during an update.
 In the UI:
 
 1. Open **Catalog** or **Assets** and add one technology you want to monitor.
-2. Add a connector under **Connectors** and queue a test message. Credentials
+2. Use **Connectors → Set up Telegram**, or add another connector and queue a test message. Credentials
    belong in the server's `.env`; the form stores their environment variable names.
 3. Under **Notification rules**, select your assets and destination, set
    conditions, and test the rule against stored CVEs before enabling it.
@@ -83,7 +83,7 @@ database; [back up before upgrading](docs/backup-and-upgrade.md).
 | Inventory | Vendor/product, CPE, explicit keyword and exact package/version assets; groups, context, catalog and environment packs. |
 | Rules | Nested AND/OR/NOT conditions, missing-data handling, rule testing and matching evidence. |
 | Delivery | Telegram, Discord, Slack, SMTP email, ntfy, Gotify and a generic JSON webhook; queue history, retries and per-connector delivery hours. |
-| News | Opt-in headlines from CISA, BleepingComputer and The Hacker News, with topic filters and notifications through existing connectors. |
+| News | Opt-in headlines from official advisories, security news and threat researchers, with topic filters and notifications through existing connectors. |
 | Reports | Daily or weekly worldwide or asset-relevant CVE reports based on locally synchronized NVD records. |
 | AI | Optional source-based alert summaries through OpenAI, Anthropic or a compatible API. Disabled by default; not used for matching. |
 | Operation | Docker Compose or native Python, SQLite, a headless CLI, local UI and packaged migrations. |

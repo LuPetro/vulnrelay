@@ -6,6 +6,7 @@ Changes are recorded here before a release is published. No stable version has b
 
 ### Fixed
 
+- Update the development-only filelock dependency to 4.3.0 with regenerated package hashes to resolve dependency-audit findings.
 - Recover from transient NVD failures with jittered request/recovery backoff and persisted provider deadlines; show last success and next attempt alongside failure details.
 - Speed up Overview packet motion, remove endpoint holds and animate loading indicators continuously, independently of packet arrivals.
 
@@ -18,6 +19,8 @@ Changes are recorded here before a release is published. No stable version has b
 
 ### Added
 
+- Guided Telegram setup with bot identity checks, explicit recent-chat discovery, manual destination entry and tracked test delivery. Existing webhooks remain connected and tokens stay in server-side environment variables.
+- Expand selectable security news feeds with CERT-EU, CERT-FR, UK NCSC, Krebs on Security, SecurityWeek, Dark Reading, Cisco Talos and Unit 42. Existing subscriptions do not automatically enable new feeds.
 - Opt-in security news from selected RSS feeds, a searchable News tab, headline-based topic filters, source status and connector notifications through the persistent outbox. The first feed check establishes a baseline without sending old stories.
 - Import supported unqualified package URLs with exact versions into OSV asset identities via GUI, API or CLI, including atomic, duplicate-aware list imports with preview.
 - Scope OSV findings to their own asset snapshot, retain newer records against stale or inconsistent responses, and avoid re-alerting on timestamp-only updates after a content baseline is established.
